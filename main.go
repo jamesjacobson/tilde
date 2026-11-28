@@ -6,7 +6,7 @@ import (
 
 	"golang.org/x/term"
 
-	"tilde/internal/cli"
+	"github.com/jamesjacobson/tilde/internal/cli"
 )
 
 func main() {

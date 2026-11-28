@@ -12,12 +12,12 @@ A small dotfiles manager for Linux and macOS across several machines.
 On a new machine, with `git` installed:
 
 ```sh
-curl -fsSL https://github.com/OWNER/tilde/releases/latest/download/install.sh | sh -s -- <dotfiles-git-url>
+curl -fsSL https://github.com/jamesjacobson/tilde/releases/latest/download/install.sh | sh -s -- <dotfiles-git-url>
 ```
 
 This installs `tilde` into `~/.local/bin`, clones your repo to `~/.dotfiles` and shows the plan for you to confirm. Leave off the URL to install only the binary.
 
-With a Go toolchain, you can instead run `go install github.com/OWNER/tilde@latest`.
+With a Go toolchain, you can instead run `go install github.com/jamesjacobson/tilde@latest`.
 
 ## Quickstart
 

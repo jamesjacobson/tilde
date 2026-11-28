@@ -1,4 +1,4 @@
-module tilde
+module github.com/jamesjacobson/tilde
 
 go 1.27.4
 

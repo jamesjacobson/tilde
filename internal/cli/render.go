@@ -5,8 +5,8 @@ import (
 	"io"
 	"strings"
 
-	"tilde/internal/plan"
-	"tilde/internal/resolve"
+	"github.com/jamesjacobson/tilde/internal/plan"
+	"github.com/jamesjacobson/tilde/internal/resolve"
 )
 
 // render prints p grouped as changes, conflicts, errors and warnings, then a

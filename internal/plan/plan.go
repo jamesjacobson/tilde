@@ -14,8 +14,8 @@ import (
 	"strings"
 	"syscall"
 
-	"tilde/internal/diff"
-	"tilde/internal/resolve"
+	"github.com/jamesjacobson/tilde/internal/diff"
+	"github.com/jamesjacobson/tilde/internal/resolve"
 )
 
 // Kind is the type of an action.

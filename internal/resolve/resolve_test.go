@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"tilde/internal/glob"
+	"github.com/jamesjacobson/tilde/internal/glob"
 )
 
 func writeFile(t *testing.T, path string) {

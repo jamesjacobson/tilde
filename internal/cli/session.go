@@ -4,10 +4,10 @@ import (
 	"fmt"
 	"os"
 
-	"tilde/internal/config"
-	"tilde/internal/plan"
-	"tilde/internal/platform"
-	"tilde/internal/resolve"
+	"github.com/jamesjacobson/tilde/internal/config"
+	"github.com/jamesjacobson/tilde/internal/plan"
+	"github.com/jamesjacobson/tilde/internal/platform"
+	"github.com/jamesjacobson/tilde/internal/resolve"
 )
 
 // session is everything a command learns about the repo and $HOME.

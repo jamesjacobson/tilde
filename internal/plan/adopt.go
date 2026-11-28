@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 	"syscall"
 
-	"tilde/internal/resolve"
+	"github.com/jamesjacobson/tilde/internal/resolve"
 )
 
 // Adoption moves one regular file from $HOME into the repo and deploys it

@@ -8,8 +8,8 @@ import (
 	"slices"
 	"strings"
 
-	"tilde/internal/plan"
-	"tilde/internal/resolve"
+	"github.com/jamesjacobson/tilde/internal/plan"
+	"github.com/jamesjacobson/tilde/internal/resolve"
 )
 
 func layersOf(s *session) []string { return resolve.Layers(s.os, s.host) }

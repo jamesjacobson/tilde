@@ -9,8 +9,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	"tilde/internal/plan"
-	"tilde/internal/platform"
+	"github.com/jamesjacobson/tilde/internal/plan"
+	"github.com/jamesjacobson/tilde/internal/platform"
 )
 
 func runPlan(args []string, io IO) int {

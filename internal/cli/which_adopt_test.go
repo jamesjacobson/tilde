@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"tilde/internal/plan"
+	"github.com/jamesjacobson/tilde/internal/plan"
 )
 
 func TestWhich(t *testing.T) {

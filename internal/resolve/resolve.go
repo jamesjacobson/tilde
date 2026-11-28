@@ -14,7 +14,7 @@ import (
 	"sort"
 	"strings"
 
-	"tilde/internal/glob"
+	"github.com/jamesjacobson/tilde/internal/glob"
 )
 
 // BaseLayer is the repo directory that mirrors $HOME on every host.

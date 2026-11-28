@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"tilde/internal/plan"
+	"github.com/jamesjacobson/tilde/internal/plan"
 )
 
 var update = flag.Bool("update", false, "rewrite golden files")

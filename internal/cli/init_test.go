@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"tilde/internal/platform"
+	"github.com/jamesjacobson/tilde/internal/platform"
 )
 
 // bareRepo makes a bare git repo whose only commit holds home/.zshrc and

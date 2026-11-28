@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"tilde/internal/glob"
-	"tilde/internal/resolve"
+	"github.com/jamesjacobson/tilde/internal/glob"
+	"github.com/jamesjacobson/tilde/internal/resolve"
 )
 
 type env struct {

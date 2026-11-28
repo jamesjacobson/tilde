@@ -11,7 +11,7 @@ import (
 
 	"github.com/BurntSushi/toml"
 
-	"tilde/internal/glob"
+	"github.com/jamesjacobson/tilde/internal/glob"
 )
 
 // FileName is the config file at the repo root.

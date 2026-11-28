@@ -2,7 +2,7 @@
 # Install tilde into ~/.local/bin and, if given a dotfiles repo URL, run
 # `tilde init` with it. Any further arguments are passed to `tilde init`.
 #
-#   curl -fsSL https://github.com/OWNER/tilde/releases/latest/download/install.sh | sh -s -- <git-url> [--yes]
+#   curl -fsSL https://github.com/jamesjacobson/tilde/releases/latest/download/install.sh | sh -s -- <git-url> [--yes]
 #
 # Environment:
 #   TILDE_BASE_URL     where release files are downloaded from
@@ -10,7 +10,7 @@
 #   TILDE_INSTALL_DIR  where the binary goes (default: ~/.local/bin)
 set -eu
 
-TILDE_REPO=OWNER/tilde
+TILDE_REPO=jamesjacobson/tilde
 BASE_URL=${TILDE_BASE_URL:-https://github.com/$TILDE_REPO/releases/latest/download}
 INSTALL_DIR=${TILDE_INSTALL_DIR:-$HOME/.local/bin}
 

@@ -8,7 +8,7 @@ import (
 	"path/filepath"
 	"time"
 
-	"tilde/internal/resolve"
+	"github.com/jamesjacobson/tilde/internal/resolve"
 )
 
 // ErrChanged is returned (wrapped) when a target changed after planning.
