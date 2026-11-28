@@ -1,0 +1,23 @@
+Changes:
+  link ~/.gitconfig -> host/testhost/.gitconfig
+  copy ~/.ssh/config <- home/.ssh/config
+  relink ~/.vimrc -> home/.vimrc (was -> /elsewhere/.vimrc)
+  link ~/.zshrc -> home/.zshrc
+  prune ~/.stale (no longer in the repo; was -> $HOME/.dotfiles/home/.stale)
+
+Conflicts (current files are moved to ~/.local/state/tilde/backup/<time>/ first):
+  replace ~/.bashrc -> home/.bashrc
+    --- ~/.bashrc (current)
+    +++ home/.bashrc
+    @@ -1,2 +1,2 @@
+    -# mine
+    +# repo
+     alias ll='ls -l'
+
+Errors (apply will not run):
+  ~/.profile: is a directory, but home/.profile is a file
+
+Warnings:
+  home/foo.tmpl: templates (.tmpl) are reserved and not deployed
+
+Plan: 5 changes, 1 conflict, 1 error, 1 warning.

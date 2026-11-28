@@ -6,6 +6,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"tilde/internal/platform"
 )
 
 // bareRepo makes a bare git repo whose only commit holds home/.zshrc and
@@ -16,7 +18,9 @@ func bareRepo(t *testing.T) string {
 		t.Skip("git not installed")
 	}
 	work := t.TempDir()
-	fixtureRepo(t, work)
+	p := filepath.Join(work, "home", ".zshrc")
+	must(t, os.MkdirAll(filepath.Dir(p), 0o755))
+	must(t, os.WriteFile(p, []byte("# zshrc\n"), 0o644))
 	bare := filepath.Join(t.TempDir(), "dotfiles.git")
 	for _, args := range [][]string{
 		{"-C", work, "init", "-q"},
@@ -31,54 +35,84 @@ func bareRepo(t *testing.T) string {
 	return "file://" + bare
 }
 
+// initEnv is a temp $HOME without a repo.
+func initEnv(t *testing.T) *tenv {
+	e := newEnv(t)
+	must(t, os.Remove(e.repo))
+	t.Setenv("GIT_CONFIG_NOSYSTEM", "1")
+	return e
+}
+
 func TestInitClonesThenApplies(t *testing.T) {
 	url := bareRepo(t)
-	home := t.TempDir()
-	t.Setenv("HOME", home)
-	t.Setenv("GIT_CONFIG_NOSYSTEM", "1")
+	e := initEnv(t)
 
-	code, out, errOut := run("init", url)
-	if code != 0 {
-		t.Fatalf("init: exit %d\n%s%s", code, out, errOut)
+	r := run("init", url, "--yes")
+	if r.code != 0 {
+		t.Fatalf("%v", r)
 	}
-	repo := filepath.Join(home, ".dotfiles")
-	if fi, err := os.Stat(filepath.Join(repo, ".git")); err != nil || !fi.IsDir() {
+	if fi, err := os.Stat(filepath.Join(e.repo, ".git")); err != nil || !fi.IsDir() {
 		t.Fatalf("~/.dotfiles/.git missing: %v", err)
 	}
-	dest, err := os.Readlink(filepath.Join(home, ".zshrc"))
-	if err != nil {
-		t.Fatal(err)
+	if got, want := e.readlink(".zshrc"), filepath.Join(e.repo, "home", ".zshrc"); got != want {
+		t.Errorf("readlink ~/.zshrc = %q, want %q", got, want)
 	}
-	if want := filepath.Join(repo, "home", ".zshrc"); dest != want {
-		t.Errorf("readlink ~/.zshrc = %q, want %q", dest, want)
+	if _, err := os.Stat(e.path(platform.DirFile)); err == nil {
+		t.Error("default init wrote ~/.config/tilde/dir")
 	}
 
-	code, _, errOut = run("init", url)
-	if code != 1 || !strings.Contains(errOut, "already exists") {
-		t.Errorf("second init: exit %d, stderr %q; want 1 and 'already exists'", code, errOut)
+	r = run("init", url)
+	if r.code != 1 || !strings.Contains(r.err, "already exists") {
+		t.Errorf("second init: %v", r)
 	}
 }
 
-func TestInitDirFlagAfterURL(t *testing.T) {
+func TestInitWithoutYesNonInteractive(t *testing.T) {
 	url := bareRepo(t)
-	home := t.TempDir()
-	t.Setenv("HOME", home)
-	t.Setenv("GIT_CONFIG_NOSYSTEM", "1")
-	repo := filepath.Join(t.TempDir(), "dots")
-
-	if code, out, errOut := run("init", url, "--dir", repo); code != 0 {
-		t.Fatalf("exit %d\n%s%s", code, out, errOut)
+	e := initEnv(t)
+	r := run("init", url)
+	if r.code != 1 || !strings.Contains(r.out, "link ~/.zshrc") || !strings.Contains(r.err, "refusing to apply without --yes") {
+		t.Errorf("%v", r)
 	}
-	if dest, _ := os.Readlink(filepath.Join(home, ".zshrc")); dest != filepath.Join(repo, "home", ".zshrc") {
-		t.Errorf("readlink ~/.zshrc = %q", dest)
+	if _, err := os.Stat(filepath.Join(e.repo, ".git")); err != nil {
+		t.Error("repo not cloned")
+	}
+}
+
+func TestInitDirRecorded(t *testing.T) {
+	url := bareRepo(t)
+	e := initEnv(t)
+	dots := filepath.Join(e.home, "dots")
+
+	if r := run("init", url, "--dir", dots, "--yes"); r.code != 0 {
+		t.Fatalf("%v", r)
+	}
+	if got := strings.TrimSpace(e.read(e.path(platform.DirFile))); got != dots {
+		t.Errorf("dir file = %q, want %q", got, dots)
+	}
+	if got := e.readlink(".zshrc"); got != filepath.Join(dots, "home", ".zshrc") {
+		t.Errorf("readlink = %q", got)
+	}
+	// A later plan with no flags uses the recorded repo.
+	e.write(filepath.Join(dots, "home", ".new"), "n", 0o644)
+	if r := run("plan"); r.code != 2 || !strings.Contains(r.out, "link ~/.new -> home/.new") {
+		t.Errorf("plan: %v", r)
 	}
 }
 
 func TestInitUsage(t *testing.T) {
-	t.Setenv("HOME", t.TempDir())
+	initEnv(t)
 	for _, args := range [][]string{{"init"}, {"init", "a", "b"}} {
-		if code, _, errOut := run(args...); code != 1 || !strings.Contains(errOut, "usage: tilde init") {
-			t.Errorf("%v: exit %d, stderr %q", args, code, errOut)
+		if r := run(args...); r.code != 1 || !strings.Contains(r.err, "usage: tilde init") {
+			t.Errorf("%v: %v", args, r)
 		}
+	}
+}
+
+func TestInitNoGit(t *testing.T) {
+	initEnv(t)
+	t.Setenv("PATH", t.TempDir())
+	if r := run("init", "file:///nowhere"); r.code != 1 || !strings.Contains(r.err, "git is required") {
+		t.Errorf("%v", r)
 	}
 }

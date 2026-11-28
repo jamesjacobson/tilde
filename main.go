@@ -4,9 +4,16 @@ package main
 import (
 	"os"
 
+	"golang.org/x/term"
+
 	"tilde/internal/cli"
 )
 
 func main() {
-	os.Exit(cli.Run(os.Args[1:], os.Stdout, os.Stderr))
+	os.Exit(cli.Run(os.Args[1:], cli.IO{
+		In:          os.Stdin,
+		Out:         os.Stdout,
+		Err:         os.Stderr,
+		Interactive: term.IsTerminal(int(os.Stdin.Fd())),
+	}))
 }

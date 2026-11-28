@@ -32,7 +32,7 @@ A lightweight dotfiles manager for Linux and macOS across multiple hosts.
 
 ## Repo layout
 
-```
+```text
 ~/.dotfiles/
 ├── tilde.toml                         # optional
 ├── bootstrap.sh                       # optional, user-owned; tilde never runs it
@@ -57,7 +57,7 @@ ignore = ["**/*.swp"]                  # added to built-ins (.DS_Store, etc.)
 ## Commands
 
 | Command | Behaviour |
-|---|---|
+| --- | --- |
 | `tilde init <git-url> [--dir D]` | Clones the repo (default `~/.dotfiles`), then runs `apply`. |
 | `tilde plan` | Read-only. Prints actions, diffs, conflicts, errors and warnings. Exits `0` if there are no changes, `2` if changes are pending, `1` on error. |
 | `tilde apply [--yes]` | Prints the plan, asks for confirmation, executes. `--yes` skips the prompt but still prints the plan. |
@@ -65,9 +65,11 @@ ignore = ["**/*.swp"]                  # added to built-ins (.DS_Store, etc.)
 | `tilde which <path>` | Shows which layer provides the target, which layers it overrides, and whether it's a link or a copy. |
 
 Bootstrap on a new machine (requires `git`):
+
 ```sh
 curl -fsSL https://github.com/<owner>/tilde/releases/latest/download/install.sh | sh -s -- <dotfiles-git-url>
 ```
+
 `install.sh` puts the binary in `~/.local/bin` and, if given a URL, runs `tilde init`. tilde is written in Go and ships as static binaries via GitHub Releases. `go install` also works.
 
 ## Precedence and resolution
@@ -76,8 +78,8 @@ curl -fsSL https://github.com/<owner>/tilde/releases/latest/download/install.sh 
 - **Host** is the contents of `~/.config/tilde/host` if that file exists, otherwise `hostname -s`.
 - **Repo path** is `--dir`, then `$TILDE_DIR`, then `~/.config/tilde/dir`, then `~/.dotfiles`.
 - **Layer order** is `home/` < `os/<os>/` < `host/<host>/`. The highest layer containing a path wins, and the whole file is used.
-- **Ignored paths** match `ignore` plus the built-in list. They are never deployed from any layer.
-- **Link or copy** depends on whether the *winning* source path matches `copy`. Otherwise the file is symlinked.
+- **Ignored paths** match `ignore` plus the built-in list (`.DS_Store`, `._*`, `Thumbs.db`, `.git`, `.gitkeep`, `*.swp`, `*.swo`, `*~`, `.#*`, `#*#`, matched by base name). They are never deployed from any layer. A matching directory is skipped entirely.
+- **Link or copy:** a target is copied if *any* of its sources matches `copy`, whether that's the winning source or one it overrides. Otherwise it is symlinked. So copy mode carries across layers: listing `home/.ssh/config` also copies a `host/<host>/.ssh/config` overlay, and an overlay can never silently turn a copy into a symlink. `tilde which` shows the mode.
 - **Anything outside the layer directories** in the repo (README, scripts, Brewfile) is never deployed.
 
 ## Safety guarantees
@@ -97,7 +99,6 @@ curl -fsSL https://github.com/<owner>/tilde/releases/latest/download/install.sh 
 
 - **Profiles:** add a `profile/` layer between `os` and `host` (e.g. `profile/10-work/`), ordered by two-digit prefix or lexicographically, with a per-host opt-in? Revisit once duplicating files across `host/` directories becomes painful.
 - **Templating:** revisit when the first file that can't use an include differs across more than two hosts. The candidate is substitution only (`{{os}}`, `{{host}}`, env vars) with no logic.
-- **Copy mode under overlays:** `copy` matches the winning source, so a host overlay of a copy-mode file silently turns into a symlink unless it is listed too. Should `plan` warn about this, or should `copy` match target paths instead?
 - **Copy-mode drift:** is a manual copy-back enough, or does `re-adopt` earn its place after v1?
 - **Post-apply reloads** (`tmux source-file`, `killall Dock`): still a non-goal, or a single opt-in hook later?
 - **Distro layers:** are they ever needed for dotfiles, as opposed to packages?

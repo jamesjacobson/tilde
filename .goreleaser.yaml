@@ -1,0 +1,41 @@
+# GoReleaser v2. Archive names carry no version so that
+# releases/latest/download/tilde_<os>_<arch>.tar.gz is a stable URL for
+# install.sh.
+version: 2
+
+project_name: tilde
+
+builds:
+  - id: tilde
+    main: .
+    binary: tilde
+    env:
+      - CGO_ENABLED=0
+    goos: [linux, darwin]
+    goarch: [amd64, arm64]
+    flags: [-trimpath]
+    ldflags:
+      - -s -w
+
+archives:
+  - id: tilde
+    formats: [tar.gz]
+    name_template: "{{ .ProjectName }}_{{ .Os }}_{{ .Arch }}"
+    files:
+      - README.md
+      - LICENSE*
+
+checksum:
+  name_template: checksums.txt
+  algorithm: sha256
+
+release:
+  extra_files:
+    - glob: ./install.sh
+
+changelog:
+  sort: asc
+  filters:
+    exclude:
+      - "^docs:"
+      - "^test:"

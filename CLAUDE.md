@@ -60,17 +60,20 @@ This protocol applies when ending a Beads implementation workflow. It is subordi
 
 ## Build & Test
 
-_Add your build and test commands here_
+Go is installed at `~/.local/go` (not on PATH by default).
 
 ```bash
-# Example:
-# npm install
-# npm test
+export PATH=$HOME/.local/go/bin:$PATH
+gofmt -l .                                  # must print nothing
+go vet ./...
+go test ./...
+go test ./internal/cli -run TestPlanGolden -update   # after intentional plan-output changes
+go build -o tilde .
 ```
 
 ## Architecture Overview
 
-_Add a brief overview of your project architecture_
+`main.go` → `internal/cli` (commands, flag parsing, plan rendering) → `internal/resolve` (layers `home/` < `os/<os>/` < `host/<host>/` → one source per target, read-only) → `internal/plan` (`Compute` diffs the repo against `$HOME` with no writes; `Execute` re-checks each target, backs up, links/copies, prunes, writes the manifest; `adopt.go` for `tilde adopt`). Support packages: `platform` (OS, host, repo path), `config` (`tilde.toml`), `glob` (`**` globs), `diff` (unified diffs). `main_test.go` holds real-binary tests: TTY refusal, README checks, `install.sh`. DESIGN.md is the spec.
 
 ## Conventions & Patterns
 

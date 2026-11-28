@@ -1,0 +1,5 @@
+{
+  // Prose is one line per paragraph in this repo; don't hard-wrap.
+  "config": { "MD013": false },
+  "ignores": [".beads/**", ".agents/**", ".claude/**", ".codex/**", ".cursor/**", "AGENTS.md", "CLAUDE.md"]
+}
